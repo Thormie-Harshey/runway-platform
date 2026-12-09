@@ -1,5 +1,5 @@
 locals {
-  services_repo = "Thormie-Harshey/runway-services"
+  services_repo_sub = "repo:Thormie-Harshey@141031918/runway-services@1490516511:ref:refs/heads/main"
 }
 
 data "aws_iam_openid_connect_provider" "github" {
@@ -24,7 +24,7 @@ data "aws_iam_policy_document" "github_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${local.services_repo}:ref:refs/heads/main"]
+      values   = [local.services_repo_sub]
     }
   }
 }
