@@ -18,8 +18,22 @@ module "eks" {
         enableNetworkPolicy = "true"
       })
     }
+    eks-pod-identity-agent = {
+      before_compute = true
+    }
     coredns    = {}
     kube-proxy = {}
+    aws-ebs-csi-driver = {
+      pod_identity_association = [{
+        role_arn        = aws_iam_role.ebs_csi.arn
+        service_account = "ebs-csi-controller-sa"
+      }]
+      configuration_values = jsonencode({
+        defaultStorageClass = {
+          enabled = true
+        }
+      })
+    }
   }
 
   eks_managed_node_groups = {
