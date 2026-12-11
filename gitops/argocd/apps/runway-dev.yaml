@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: runway-dev
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/Thormie-Harshey/runway-platform.git
+        revision: main
+        directories:
+          - path: gitops/apps/*/overlays/dev
+          - path: gitops/data/*/overlays/dev
+  template:
+    metadata:
+      name: '{{index .path.segments 2}}-dev'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/Thormie-Harshey/runway-platform.git
+        targetRevision: main
+        path: '{{.path.path}}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: dev
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
