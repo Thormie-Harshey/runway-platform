@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: production
 resources:
   - ../../base
+  - postgres-sealedsecret.yaml
