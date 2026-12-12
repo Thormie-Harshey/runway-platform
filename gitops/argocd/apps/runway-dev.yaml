@@ -14,6 +14,7 @@ spec:
         directories:
           - path: gitops/apps/*/overlays/dev
           - path: gitops/data/*/overlays/dev
+          - path: gitops/platform/namespace-policies/overlays/dev
   template:
     metadata:
       name: '{{index .path.segments 2}}-dev'

@@ -14,6 +14,7 @@ spec:
         directories:
           - path: gitops/apps/*/overlays/production
           - path: gitops/data/*/overlays/production
+          - path: gitops/platform/namespace-policies/overlays/production
   template:
     metadata:
       name: '{{index .path.segments 2}}-production'

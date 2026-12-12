@@ -1,0 +1,10 @@
+# Blocks all incoming traffic to every pod in this namespace.
+# Each service's own NetworkPolicy then allows only the callers it needs.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress

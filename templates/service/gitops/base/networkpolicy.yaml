@@ -1,0 +1,16 @@
+# Who may call __SERVICE__: Prometheus only. Add callers here as they appear.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: __SERVICE__-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: __SERVICE__
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: monitoring
