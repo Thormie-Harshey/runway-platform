@@ -1,4 +1,5 @@
 # Promotes the image tag running in dev to production for one service, or all.
+# A service's first promotion creates its production overlay.
 name: Promote to production
 
 on:
@@ -35,8 +36,20 @@ jobs:
       - name: Copy dev tags into production
         run: |
           for svc in $SERVICES; do
-            tag=$(grep "newTag:" gitops/apps/$svc/overlays/dev/kustomization.yaml | awk '{print $2}')
-            sed -i "s|newTag: .*|newTag: ${tag}|" gitops/apps/$svc/overlays/production/kustomization.yaml
+            dev="gitops/apps/$svc/overlays/dev/kustomization.yaml"
+            prod="gitops/apps/$svc/overlays/production/kustomization.yaml"
+            tag=$(grep "newTag:" "$dev" | awk '{print $2}')
+            if [ "$tag" = "pending" ]; then
+              echo "$svc has not been built yet, skipping"
+              continue
+            fi
+            if [ ! -f "$prod" ]; then
+              mkdir -p "$(dirname "$prod")"
+              sed 's/namespace: dev/namespace: production/' "$dev" > "$prod"
+              printf "replicas:\n  - name: %s\n    count: 2\n" "$svc" >> "$prod"
+              echo "$svc: first promotion, production overlay created"
+            fi
+            sed -i "s|newTag: .*|newTag: ${tag}|" "$prod"
             echo "$svc -> $tag"
           done
 
@@ -44,7 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gitops/apps/*/overlays/production/kustomization.yaml
+          git add gitops/apps
           git diff --cached --quiet && echo "Production already matches dev, nothing to promote" && exit 0
           git commit -m "production: promote ${SERVICES// /, } from dev"
           git push
