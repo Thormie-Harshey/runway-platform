@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Runway golden path: creates a new service from the platform template.
+# Usage: ./runway new-service <name>
+set -euo pipefail
+
+PLATFORM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SERVICES_DIR="${RUNWAY_SERVICES_DIR:-$PLATFORM_DIR/../runway-services}"
+
+usage() {
+  echo "Usage: ./runway new-service <name>"
+  echo "  <name>: lowercase letters, numbers and hyphens, 2 to 30 characters, starting with a letter"
+  exit 1
+}
+
+new_service() {
+  local name="${1:-}"
+  [[ "$name" =~ ^[a-z][a-z0-9-]{1,29}$ ]] || { echo "Invalid service name: '$name'"; usage; }
+
+  local app_dir="$SERVICES_DIR/services/$name"
+  local gitops_dir="$PLATFORM_DIR/gitops/apps/$name"
+  [ -d "$SERVICES_DIR/.git" ] || { echo "runway-services not found at $SERVICES_DIR"; exit 1; }
+  [ ! -e "$app_dir" ] || { echo "Service '$name' already exists in runway-services"; exit 1; }
+  [ ! -e "$gitops_dir" ] || { echo "Service '$name' already exists in runway-platform"; exit 1; }
+
+  echo "==> Updating both repos"
+  git -C "$PLATFORM_DIR" pull --quiet
+  git -C "$SERVICES_DIR" pull --quiet
+
+  echo "==> Creating '$name' from the Runway template"
+  cp -r "$PLATFORM_DIR/templates/service/app" "$app_dir"
+  cp -r "$PLATFORM_DIR/templates/service/gitops" "$gitops_dir"
+  grep -rl "__SERVICE__" "$app_dir" "$gitops_dir" | xargs sed -i "s/__SERVICE__/$name/g"
+
+  echo "==> Publishing GitOps config (runway-platform)"
+  git -C "$PLATFORM_DIR" add "gitops/apps/$name"
+  git -C "$PLATFORM_DIR" commit --quiet -m "Add $name service via golden path"
+  git -C "$PLATFORM_DIR" push --quiet
+
+  echo "==> Publishing service code (runway-services)"
+  git -C "$SERVICES_DIR" add "services/$name"
+  git -C "$SERVICES_DIR" commit --quiet -m "Add $name service via golden path"
+  git -C "$SERVICES_DIR" push --quiet
+
+  cat <<EOF
+
+Done. '$name' is on its way to dev:
+  1. CI tests, scans and builds it, then creates its ECR repository (Actions tab in runway-services).
+  2. ArgoCD creates '$name-dev' from the new folder.
+  3. Until CI's first build finishes, the dev pod shows ImagePullBackOff. This is expected.
+  4. When it is ready for production, run the "Promote to production" workflow.
+
+Check on it:
+  kubectl -n argocd get application $name-dev
+  kubectl -n dev get pods -l app=$name
+EOF
+}
+
+case "${1:-}" in
+  new-service) shift; new_service "$@" ;;
+  *) usage ;;
+esac
