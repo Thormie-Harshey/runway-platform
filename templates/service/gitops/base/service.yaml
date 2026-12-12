@@ -1,0 +1,15 @@
+# Gives the __SERVICE__ pods a fixed internal address: http://__SERVICE__:3000
+# The label and port name let Prometheus find it (ServiceMonitor).
+apiVersion: v1
+kind: Service
+metadata:
+  name: __SERVICE__
+  labels:
+    app: __SERVICE__
+spec:
+  selector:
+    app: __SERVICE__
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000

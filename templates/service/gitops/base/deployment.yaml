@@ -1,0 +1,53 @@
+# Runs the __SERVICE__. It has no database, so /health is safe for both probes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __SERVICE__
+  labels:
+    app: __SERVICE__
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: __SERVICE__
+  template:
+    metadata:
+      labels:
+        app: __SERVICE__
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+      containers:
+        - name: __SERVICE__
+          image: runway/__SERVICE__
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: OTEL_SERVICE_NAME
+              value: __SERVICE__
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
