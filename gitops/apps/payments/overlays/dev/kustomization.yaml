@@ -6,4 +6,4 @@ resources:
 images:
   - name: runway/payments
     newName: 852396291743.dkr.ecr.eu-central-1.amazonaws.com/runway/payments
-    newTag: pending
+    newTag: sha-f69e07b
