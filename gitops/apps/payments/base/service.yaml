@@ -1,0 +1,15 @@
+# Gives the payments pods a fixed internal address: http://payments:3000
+# The label and port name let Prometheus find it (ServiceMonitor).
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments
+  labels:
+    app: payments
+spec:
+  selector:
+    app: payments
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
