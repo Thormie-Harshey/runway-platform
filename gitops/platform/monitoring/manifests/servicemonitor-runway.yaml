@@ -1,0 +1,19 @@
+# Tells Prometheus to read /metrics from every Runway service in dev and
+# production, every 15 seconds. Any service with an "http" port is included,
+# so new golden-path services are monitored automatically.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: runway-services
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [dev, production]
+  selector:
+    matchExpressions:
+      - key: app
+        operator: Exists
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
