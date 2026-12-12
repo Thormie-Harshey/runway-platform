@@ -10,6 +10,7 @@ spec:
     - git:
         repoURL: https://github.com/Thormie-Harshey/runway-platform.git
         revision: main
+        requeueAfterSeconds: 60
         directories:
           - path: gitops/apps/*/overlays/production
           - path: gitops/data/*/overlays/production
