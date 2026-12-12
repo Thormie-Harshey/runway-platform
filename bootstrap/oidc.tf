@@ -35,6 +35,12 @@ resource "aws_iam_role" "ci_ecr_push" {
   max_session_duration = 3600
 }
 
+data "aws_caller_identity" "current" {}
+
+locals {
+  runway_repos_arn = "arn:aws:ecr:${var.region}:${data.aws_caller_identity.current.account_id}:repository/runway/*"
+}
+
 data "aws_iam_policy_document" "ecr_push" {
   statement {
     actions   = ["ecr:GetAuthorizationToken"]
@@ -49,9 +55,13 @@ data "aws_iam_policy_document" "ecr_push" {
       "ecr:CompleteLayerUpload",
       "ecr:PutImage",
       "ecr:BatchGetImage",
-      "ecr:GetDownloadUrlForLayer"
+      "ecr:GetDownloadUrlForLayer",
+      "ecr:DescribeRepositories",
+      "ecr:CreateRepository",
+      "ecr:PutLifecyclePolicy",
+      "ecr:TagResource"
     ]
-    resources = [for repo in aws_ecr_repository.service : repo.arn]
+    resources = [local.runway_repos_arn]
   }
 }
 
