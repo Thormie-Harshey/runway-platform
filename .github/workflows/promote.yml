@@ -1,0 +1,50 @@
+# Promotes the image tag running in dev to production for one service, or all.
+name: Promote to production
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "Service to promote (folder name under gitops/apps), or 'all'"
+        required: true
+        default: all
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    env:
+      SERVICE: ${{ inputs.service }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Work out which services to promote
+        run: |
+          if [ "$SERVICE" = "all" ]; then
+            services=$(ls gitops/apps)
+          elif [ -d "gitops/apps/$SERVICE" ]; then
+            services="$SERVICE"
+          else
+            echo "Unknown service: $SERVICE" && exit 1
+          fi
+          echo "SERVICES=$(echo $services)" >> "$GITHUB_ENV"
+
+      - name: Copy dev tags into production
+        run: |
+          for svc in $SERVICES; do
+            tag=$(grep "newTag:" gitops/apps/$svc/overlays/dev/kustomization.yaml | awk '{print $2}')
+            sed -i "s|newTag: .*|newTag: ${tag}|" gitops/apps/$svc/overlays/production/kustomization.yaml
+            echo "$svc -> $tag"
+          done
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gitops/apps/*/overlays/production/kustomization.yaml
+          git diff --cached --quiet && echo "Production already matches dev, nothing to promote" && exit 0
+          git commit -m "production: promote ${SERVICES// /, } from dev"
+          git push
