@@ -7,4 +7,4 @@ resources:
 images:
   - name: runway/gateway
     newName: 852396291743.dkr.ecr.eu-central-1.amazonaws.com/runway/gateway
-    newTag: sha-e848e4b
+    newTag: sha-9c294b4
