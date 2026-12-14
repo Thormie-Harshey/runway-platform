@@ -1,5 +1,10 @@
 # Grafana: generated admin password, small footprint, Loki as an extra data source
 grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  resources:
   resources:
     requests: { cpu: 50m, memory: 256Mi }
     limits: { memory: 512Mi }
