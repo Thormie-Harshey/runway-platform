@@ -1,0 +1,14 @@
+# Developers in production: read only. Changes go through Git.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: runway-developers-view
+  namespace: production
+subjects:
+  - kind: Group
+    name: runway-developers
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: view
+  apiGroup: rbac.authorization.k8s.io

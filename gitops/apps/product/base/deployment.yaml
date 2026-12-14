@@ -19,6 +19,7 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 1001
+      automountServiceAccountToken: false
       containers:
         - name: product
           image: runway/product

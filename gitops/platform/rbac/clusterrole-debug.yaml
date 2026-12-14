@@ -1,0 +1,9 @@
+# Extra permission for developers in dev: open port-forward tunnels to test services.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: runway-debug
+rules:
+  - apiGroups: [""]
+    resources: ["pods/portforward"]
+    verbs: ["create"]

@@ -1,0 +1,28 @@
+# Developers in dev: read everything except Secrets, and open port-forward tunnels.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: runway-developers-view
+  namespace: dev
+subjects:
+  - kind: Group
+    name: runway-developers
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: view
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: runway-developers-debug
+  namespace: dev
+subjects:
+  - kind: Group
+    name: runway-developers
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: runway-debug
+  apiGroup: rbac.authorization.k8s.io
