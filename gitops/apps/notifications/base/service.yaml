@@ -1,0 +1,15 @@
+# Gives the notifications pods a fixed internal address: http://notifications:3000
+# The label and port name let Prometheus find it (ServiceMonitor).
+apiVersion: v1
+kind: Service
+metadata:
+  name: notifications
+  labels:
+    app: notifications
+spec:
+  selector:
+    app: notifications
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
