@@ -97,6 +97,7 @@ A change always flows the same way: code is pushed to `runway-services`, CI test
 | [Design decisions](docs/design-decisions.md) | What was chosen, why, the trade-offs, and when to change |
 | [Cost estimate](docs/cost-estimate.md) | About $0.35 an hour while running; under $1 a month when destroyed (estimates) |
 | [Runbooks](docs/runbooks/) | What to do when each alert fires |
+| [Evidence](docs/evidence.md) | 40 screenshots, by layer, showing each part working |
 
 ## Repository layout
 
