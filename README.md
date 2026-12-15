@@ -56,8 +56,10 @@ flowchart TB
     argo --> prodns
     ecr -.->|nodes pull images| devns
     ecr -.->|nodes pull images| prodns
-    devns -.->|metrics and logs| prom
-    prodns -.->|metrics and logs| loki
+    devns -.->|metrics| prom
+    prodns -.->|metrics| prom
+    devns -.->|logs| loki
+    prodns -.->|logs| loki
     prom --> graf
     loki --> graf
     oidc -.->|short-lived credentials| ci
