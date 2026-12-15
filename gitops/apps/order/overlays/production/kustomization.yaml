@@ -6,7 +6,7 @@ resources:
 images:
   - name: runway/order
     newName: 852396291743.dkr.ecr.eu-central-1.amazonaws.com/runway/order
-    newTag: sha-cefeabb
+    newTag: sha-9c294b4
 replicas:
   - name: order
     count: 2
