@@ -6,4 +6,4 @@ resources:
 images:
   - name: runway/inventory
     newName: 852396291743.dkr.ecr.eu-central-1.amazonaws.com/runway/inventory
-    newTag: sha-95e2fb5
+    newTag: sha-6bd6613
