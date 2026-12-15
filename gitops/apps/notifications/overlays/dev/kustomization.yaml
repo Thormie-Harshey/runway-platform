@@ -6,4 +6,4 @@ resources:
 images:
   - name: runway/notifications
     newName: 852396291743.dkr.ecr.eu-central-1.amazonaws.com/runway/notifications
-    newTag: sha-9c294b4
+    newTag: sha-95e2fb5
